@@ -1,0 +1,54 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mansoor Bilal | Soccer analytics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui;color:#102d2c;background:#f5f8f6}header{background:#082e2b;color:white}main,nav,section{width:min(1120px,90%);margin:auto}nav,section,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}nav{padding:22px 0;border-bottom:1px solid #ffffff38}a{color:inherit;text-underline-offset:5px}nav b{margin-right:auto}section{padding:54px 0}article{flex:1 1 320px}small{font:bold .85rem monospace;letter-spacing:.09em;color:#bdf67a}h1{font-size:clamp(2.6rem,5vw,4.9rem);letter-spacing:-.06em;line-height:1.02;margin:18px 0}header p{max-width:50ch;color:#d2e5dc}figure{margin:0;flex:1 1 300px;padding:22px;background:#11433e;border-radius:16px}svg{display:block;width:100%}main{padding:30px 0 60px}button,select,.btn{font:inherit;color:inherit;border:1px solid #b7cbc3;background:white;padding:9px 13px;border-radius:7px;cursor:pointer;text-decoration:none}button:hover,.btn:hover{background:#d4ffa2}h2{letter-spacing:-.04em}#stats,.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}.grid{grid-template-columns:1fr 1fr}.box{background:white;border:1px solid #dce6e1;border-radius:12px;padding:20px}strong{display:block;font-size:clamp(1.5rem,3vw,2.4rem);letter-spacing:-.05em}h3{margin:0 0 14px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:11px;border-bottom:1px solid #dee8e2}th:first-child,td:first-child{text-align:left}tr:hover{background:#ebf7eb}.bar{display:flex;height:12px;border-radius:5px;overflow:hidden;margin:6px 0 18px}footer{margin-top:38px;border-top:1px solid #b7cbc3;padding-top:20px} @media(max-width:740px){#stats{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.box{padding:13px}section{padding:30px 0}nav,.row{gap:9px}select,button{padding:8px}nav{font-size:.9rem}}
+</style>
+<header><nav><b>Mansoor Bilal</b><a href="#dashboard">Dashboard</a><a href="#methods">Methods</a><a href="https://www.linkedin.com/in/mansoor-bilal-82854b37a/">LinkedIn</a></nav>
+<section><article><small>SOCCER ANALYTICS / CASE STUDY</small><h1>Home crowds grew 25%.</h1><p>The club won twice in each four-game home stretch. Yet the later stretch drew 1,040 more fans per game. What else could explain the increase?</p><small>16 SIMULATED MATCHES · FICTIONAL CLUB</small></article>
+<figure><b>Home attendance</b> · full sample
+<svg viewBox="0 0 440 228" role="img" aria-label="Attendance rose from 3850 in match 1 to 5610 in match 15"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#bcf986" stop-opacity=".4"/><stop offset="1" stop-color="#bcf986" stop-opacity="0"/></linearGradient></defs><g id="plot"></g></svg>
+<div class=row><span>First four <b>4,168</b></span><span>Last four <b>5,208</b></span></div></figure></section></header>
+<main id=dashboard><div class=row><h2>Match dashboard</h2><div><select id=v aria-label="Venue"><option>All venues<option>Home<option>Away</select> <select id=r aria-label="Result"><option>All results<option>Win<option>Draw<option>Loss</select> <button id=reset>Reset</button></div></div>
+<div id=stats aria-live=polite></div><div class=grid><div class=box><h3>Results by venue</h3><div id=results></div></div><div class=box><h3>Ticket sales & finishing</h3><div id=detail></div></div></div>
+<div class=row><h2>Match log</h2><button id=csv>Download filtered CSV</button></div><div class=scroll><table><thead><tr><th>Match<th>Venue<th>Result<th>Score<th>Shots<th>Fans<th>Avg. ticket<th>Est. revenue</thead><tbody id=rows></tbody></table></div>
+<h2 id=methods>How I’d test the attendance trend</h2><p>Compare advance sales at the same number of days before kickoff. Match games by opponent, weekday and start time, then compare promotional offers against similar games without offers. Track both paid attendance and revenue per spectator to see whether discounts offset gains in turnout.</p>
+<p>Eight home games are too few to identify a cause. The headline compares unrounded averages across the full sample. Filters update the dashboard and match log. Wins earn three points and draws earn one. Conversion divides total goals by total shots. Estimated gross revenue multiplies each home crowd by its assumed ticket price. Away sales are excluded.</p>
+<div class=row style="justify-content:start"><button id=full>Full CSV</button><button id=sql>SQL queries</button><button id=py>Python analysis</button></div>
+<footer><b>Mansoor Bilal</b> · Management Information Systems · Central Connecticut State University · Expected May 2027<p>AI-assisted portfolio project using simulated data. No official Hartford Athletic figures are used.</p></footer></main>
+<script>
+const $=id=>document.getElementById(id),fmt=n=>Math.round(n).toLocaleString('en-US')
+const data=[[2,0,12,3850,18],[1,2,9],[1,1,11,4210,18],[3,1,16],[0,1,8,3980,19],[2,2,14],[2,1,13,4630,20],[0,0,7],[4,1,19,5100,20],[1,3,10],[1,0,11,4880,19],[2,1,14],[0,2,8,5240,21],[3,2,17],[2,2,15,5610,20],[1,0,12]].map(([g,a,s,f,p],i)=>[i+1,f?'Home':'Away',g>a?'Win':g<a?'Loss':'Draw',g,a,s,f,p,f?f*p:null])
+const pts=data.filter(d=>d[6]).map((d,i)=>[31+i*54,190-(d[6]-3500)*.065,d])
+const line=pts.map(([x,y])=>x+','+y).join(' ')
+$('plot').innerHTML='<path d="M20 60H422M20 125H422M20 190H422" stroke="#ffffff33"/><polygon points="31,190 '+line+' 409,190" fill="url(#g)"/><polyline points="'+line+'" fill="none" stroke="#bcf986" stroke-width="3"/>'+pts.map(([x,y,d])=>'<g fill="white" text-anchor="middle" font-size="15"><circle cx="'+x+'" cy="'+y+'" r="4" fill="#bcf986"/><text x="'+x+'" y="'+(y-13)+'">'+fmt(d[6])+'</text><text x="'+x+'" y="215">M'+d[0]+'</text></g>').join('')
+let selected
+function draw(){
+let m=selected=data.filter(d=>['v','r'].every((k,i)=>!$(k).selectedIndex||$(k).value===d[i+1])),sum=k=>m.reduce((t,d)=>t+(d[k]||0),0),h=m.filter(d=>d[6]),count=(a,b)=>a.filter(d=>d[2]===b).length,w=count(m,'Win')
+$('stats').innerHTML=['Matches','Win rate','Points','Avg. home crowd'].map((l,i)=>'<div class=box>'+l+'<strong>'+[m.length,fmt(100*w/m.length)+'%',3*w+count(m,'Draw'),h.length?fmt(sum(6)/h.length):'—'][i]+'</strong></div>').join('')
+$('results').innerHTML=['Home','Away'].map(v=>{let a=m.filter(d=>d[1]===v),n=['Win','Draw','Loss'].map(b=>count(a,b));return a.length?'<b>'+v+'</b> · '+n[0]+' W / '+n[1]+' D / '+n[2]+' L<div class=bar>'+n.map((z,i)=>'<i style="width:'+100*z/a.length+'%;background:'+['#08826a','#aabeb5','#e97451'][i]+'"></i>').join('')+'</div>':''}).join('')
+$('detail').innerHTML=(h.length?'Estimated home revenue <b>$'+fmt(sum(8))+'</b><br>Largest crowd <b>'+fmt(Math.max(...h.map(d=>d[6])))+'</b>':'No home fixtures selected.')+'<p>'+sum(3)+' goals from '+sum(5)+' shots · <b>'+(100*sum(3)/sum(5)).toFixed(1)+'% conversion</b></p>'
+$('rows').innerHTML=m.map(([i,v,r,g,a,s,f,p,t])=>'<tr>'+[i,v,r,g+' – '+a,s,f?fmt(f):'—',p?'$'+p:'—',t?'$'+fmt(t):'—'].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
+}
+$('v').onchange=$('r').onchange=draw
+$('reset').onclick=()=>{$('v').selectedIndex=$('r').selectedIndex=0;draw()}
+draw()
+function save(name,content){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function csv(m){save('matches.csv','match_id,venue,result,goals,against_goals,shots,attendance,price,revenue\n'+m.map(d=>d.join(',')).join('\n'))}
+$('csv').onclick=()=>csv(selected)
+$('full').onclick=()=>csv(data)
+$('sql').onclick=()=>save('analysis.sql',`-- Import matches.csv into matches with numeric columns and empty values as NULL.
+SELECT venue, COUNT(*) AS games,
+ SUM(CASE result WHEN 'Win' THEN 3 WHEN 'Draw' THEN 1 ELSE 0 END) AS points,
+ 100.0*SUM(goals)/SUM(shots) AS conversion_pct, SUM(revenue) AS gross
+FROM matches GROUP BY venue;
+SELECT CASE WHEN match_id<=8 THEN 'First' ELSE 'Last' END AS period_name,
+ AVG(attendance*1.0) AS avg_crowd FROM matches WHERE venue='Home' GROUP BY 1;`)
+$('py').onclick=()=>save('analysis.py',`import csv
+from statistics import mean
+with open('matches.csv') as f:
+    rows = list(csv.DictReader(f))
+home = [int(r['attendance']) for r in rows if r['venue']=='Home']
+assert len(rows)==16, 'Download the full CSV'
+print('Crowd growth', format(mean(home[4:])/mean(home[:4])-1,'.1%'))
+print('Ticket revenue', sum(int(r['revenue'] or 0) for r in rows))
+print('Conversion', format(sum(int(r['goals']) for r in rows)/sum(int(r['shots']) for r in rows),'.1%'))`)
+</script></html>
